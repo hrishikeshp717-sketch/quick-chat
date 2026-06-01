@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Advanced Live Chat</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f0f0f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+    }
+
+    .chat {
+      width: 380px;
+      background: #1c1c1c;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px black;
+    }
+
+    #messages {
+      height: 350px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+
+    .msg {
+      background: #2d89ff;
+      margin: 6px 0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      word-wrap: break-word;
+    }
+
+    input {
+      width: 72%;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 25%;
+      padding: 8px;
+      background: green;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="chat">
+  <h3>🔥 Live Chat</h3>
+
+  <div id="messages"></div>
+
+  <input id="msg" placeholder="Type message..." />
+  <button onclick="sendMsg()">Send</button>
+</div>
+
+<script type="module">
+  // 🔥 Firebase MODERN SDK (NO ERROR VERSION)
+
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded } 
+  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+  // 🔑 YOUR FIREBASE CONFIG (REPLACE THIS)
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    databaseURL: "https://YOUR_PROJECT.firebaseio.com",
+    projectId: "YOUR_PROJECT",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "XXXX",
+    appId: "XXXX"
+  };
+
+  // INIT FIREBASE
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const messagesRef = ref(db, "messages");
+
+  // SEND MESSAGE
+  window.sendMsg = function () {
+    let input = document.getElementById("msg");
+
+    if (input.value.trim() !== "") {
+      push(messagesRef, {
+        text: input.value,
+        time: Date.now()
+      });
+
+      input.value = "";
+    }
+  }
+
+  // RECEIVE MESSAGES
+  onChildAdded(messagesRef, (data) => {
+    let msgBox = document.getElementById("messages");
+
+    let div = document.createElement("div");
+    div.className = "msg";
+    div.innerText = data.val().text;
+
+    msgBox.appendChild(div);
+    msgBox.scrollTop = msgBox.scrollHeight;
+  });
+
+</script>
+
+</body>
+</html>
